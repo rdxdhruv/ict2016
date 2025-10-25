@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ICT Core Content Tracker</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Alpine.js CDN has been REMOVED -->
+    <style>
+        /* Simple scrollbar styling for aesthetics */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b; /* slate-800 */
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569; /* slate-600 */
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b; /* slate-500 */
+        }
+        /* Custom checkbox style */
+        .custom-checkbox:checked {
+            background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M12.207 4.793a1 1 0 0 1 0 1.414l-5 5a1 1 0 0 1-1.414 0l-2-2a1 1 0 0 1 1.414-1.414L6.5 9.086l4.293-4.293a1 1 0 0 1 1.414 0z'/%3e%3c/svg%3e");
+        }
+        
+        /* Ensure the app takes at least the full screen height */
+        body {
+            min-height: 100vh;
+        }
+        
+        /* Simple transition for collapsible sections */
+        .collapsible-content {
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+            max-height: 2000px; /* Set to a large value */
+        }
+        .collapsible-content.hidden {
+            max-height: 0;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-200 antialiased">
+    <div class="container mx-auto max-w-4xl p-4 md:p-8">
+        
+        <!-- Header -->
+        <header class="text-center mb-8">
+            <h1 class="text-4xl md:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-600 mb-2">
+                ICT Core Content
+            </h1>
+            <p class="text-lg text-slate-400">Your Personal Progress Tracker</p>
+        </header>
+
+        <!-- Progress Bar -->
+        <div class="mb-8 px-1 sticky top-4 z-10 bg-slate-900/80 backdrop-blur-md py-4 rounded-lg">
+            <div class="flex justify-between items-center mb-2">
+                <span class="text-sm font-medium text-cyan-400">Overall Progress</span>
+                <span id="progress-text" class="text-sm font-medium text-slate-300">0 / 0 (0%)</span>
+            </div>
+            <div class="w-full bg-slate-700 rounded-full h-3">
+                <div id="progress-bar" class="bg-gradient-to-r from-cyan-500 to-blue-500 h-3 rounded-full transition-all duration-300 ease-out" 
+                     style="width: 0%">
+                </div>
+            </div>
+        </div>
+
+        <!-- Content Months Container -->
+        <div id="months-container" class="space-y-6">
+            <!-- Content will be dynamically injected here by JavaScript -->
+        </div>
+
+        <!-- Footer / Reset Button -->
+        <footer class="text-center mt-12 mb-8">
+            <button id="reset-button" class="text-sm text-slate-500 hover:text-red-400 transition-colors duration-200">
+                Reset All Progress
+            </button>
+        </footer>
+
+    </div>
+
+    <!-- Reset Confirmation Modal -->
+    <div id="reset-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4" style="display: none;">
+        
+        <!-- Modal Backdrop -->
+        <div id="modal-backdrop" class="fixed inset-0 bg-black/60 backdrop-blur-sm"></div>
+        
+        <!-- Modal Content -->
+        <div class="relative w-full max-w-md bg-slate-800 rounded-lg shadow-xl border border-slate-700 p-6">
+            
+            <h3 class="text-lg font-medium text-slate-100">Reset Progress</h3>
+            <p class="mt-2 text-sm text-slate-400">
+                Are you sure you want to reset all your progress? This action cannot be undone.
+            </p>
+
+            <div class="mt-6 flex justify-end space-x-3">
+                <button id="modal-cancel-button" class="px-4 py-2 rounded-md text-sm font-medium bg-slate-700 text-slate-200 hover:bg-slate-600 transition-colors">
+                    Cancel
+                </button>
+                <button id="modal-reset-button" class="px-4 py-2 rounded-md text-sm font-medium bg-red-600 text-white hover:bg-red-500 transition-colors">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // --- DATA ---
+            let months = [
+                // --- Month 1 ---
+                {
+                    title: 'Month 1: Elements Of A Trade Setup',
+                    open: true,
+                    videos: [
+                        { title: 'Elements Of A Trade Setup', completed: false },
+                        { title: 'Equilibrium & Discount', completed: false },
+                        { title: 'Equilibrium & Premium', completed: false },
+                        { title: 'Fair Value', completed: false },
+                        { title: 'Impulse Swing & Protraction', completed: false },
+                        { title: 'Liquidity Runs', completed: false },
+                        { title: 'Market Maker Conditioning', completed: false },
+                        { title: 'What To Focus On Right Now', completed: false },
+                    ]
+                },
+                // --- Month 2 ---
+                {
+                    title: 'Month 2: Market Structure',
+                    open: false,
+                    videos: [
+                        { title: 'Market Structure', completed: false },
+                        { title: 'Market Structure & Timeframes', completed: false },
+                        { title: 'Market Structure Essentials', completed: false },
+                        { title: 'Market Structure Shifts', completed: false },
+                        { title: 'Market Structure vs. Liquidity Runs', completed: false },
+                        { title: 'Institutional Perspective on Structure', completed: false },
+                        { title: 'Fractals & Market Structure', completed: false },
+                        { title: 'Anticipating Structure Shifts', completed: false },
+                    ]
+                },
+                // --- Month 3 ---
+                {
+                    title: 'Month 3: Liquidity & Order Blocks',
+                    open: false,
+                    videos: [
+                        { title: 'Liquidity Pools & Stop Runs', completed: false },
+                        { title: 'Order Block Theory', completed: false },
+                        { title: 'The Breaker Block', completed: false },
+                        { title: 'The Mitigation Block', completed: false },
+                        { title: 'The Rejection Block', completed: false },
+                        { title: 'The Propulsion Block', completed: false },
+                        { title: 'The Vacuum Block', completed: false },
+                        { title: 'Reclaimed Blocks', completed: false },
+                    ]
+                },
+                // --- Month 4 ---
+                {
+                    title: 'Month 4: Fair Value Gaps & Imbalances',
+                    open: false,
+                    videos: [
+                        { title: 'Fair Value Gaps (FVG)', completed: false },
+                        { title: 'Liquidity Voids & Imbalances', completed: false },
+                        { title: 'Volume Imbalance', completed: false },
+                        { title: 'Balanced vs. Imbalanced Price Ranges', completed: false },
+                        { title: 'Using FVGs as Entries', completed: false },
+                        { title: 'Inversions (IFVG)', completed: false },
+                        { title: 'The Silver Bullet FVG', completed: false },
+                    ]
+                },
+                // --- Month 5 ---
+                {
+                    title: 'Month 5: The Premium/Discount Array',
+                    open: false,
+                    videos: [
+                        { title: 'PD Array Matrix Introduction', completed: false },
+                        { title: 'Using PD Arrays for Targets', completed: false },
+                        { title: 'Confluence of PD Arrays', completed: false },
+                        { title: 'Fibonacci & PD Arrays', completed: false },
+                        { title: 'High Time Frame PD Arrays', completed: false },
+                        { title: 'Intraday PD Arrays', completed: false },
+                        { title: 'PD Array Entry Techniques', completed: false },
+                    ]
+                },
+                // --- Month 6 ---
+                {
+                    title: 'Month 6: The Dealing Range & IPDA',
+                    open: false,
+                    videos: [
+                        { title: 'Defining the Dealing Range', completed: false },
+                        { title: 'IPDA - Interbank Price Delivery Algorithm', completed: false },
+                        { title: 'IPDA Data Ranges (Lookback 20, 40, 60 Days)', completed: false },
+                        { title: 'Using IPDA for Bias', completed: false },
+                        { title: 'Open Float & IPDA', completed: false },
+                        { title: 'Institutional Swing Points', completed: false },
+                    ]
+                },
+                // --- Month 7 ---
+                {
+                    title: 'Month 7: Market Maker Models (MMXM)',
+                    open: false,
+                    videos: [
+                        { title: 'Market Maker Buy Model (MMBM)', completed: false },
+                        { title: 'Market Maker Sell Model (MMSM)', completed: false },
+                        { title: 'MMXM Components', completed: false },
+                        { title: 'Original Consolidation & Accumulation/Distribution', completed: false },
+                        { title: 'Smart Money Reversal (SMR)', completed: false },
+                        { title: 'Anticipating the MMXM', completed: false },
+                        { title: 'One Shot One Kill', completed: false },
+                    ]
+                },
+                // --- Month 8 ---
+                {
+                    title: 'Month 8: Day Trading & Session Liquidity',
+                    open: false,
+                    videos: [
+                        { title: 'Essentials to ICT Day Trading', completed: false },
+                        { title: 'Intraday Market Profiles', completed: false },
+                        { title: 'Central Bank Dealers Range (CBDR)', completed: false },
+                        { title: 'Asian Session Liquidity', completed: false },
+                        { title: 'London Killzone', completed: false },
+                        { title: 'New York Killzone', completed: false },
+                        { title: 'London Close Killzone', completed: false },
+                        { title: 'High Probability Day Trade Setups', completed: false },
+                    ]
+                },
+                // --- Month 9 ---
+                {
+                    title: 'Month 9: Scalping & Time-Based Setups',
+                    open: false,
+                    videos: [
+                        { title: 'Amplified Day Trading & Scalping', completed: false },
+                        { title: 'Trading in Consolidations', completed: false },
+                        { title: 'Trading Market Reversals', completed: false },
+                        { title: 'Bread & Butter Buy Setups', completed: false },
+                        { title: 'Bread & Butter Sell Setups', completed: false },
+                        { title: 'ICT Daily Day Trade Routine', completed: false },
+                        { title: 'The 20 Pip Per Day Scalping Model', completed: false },
+                    ]
+                },
+                // --- Month 10 ---
+                {
+                    title: 'Month 10: Intermarket Analysis & COT',
+                    open: false,
+                    videos: [
+                        { title: 'Intermarket Analysis Basics', completed: false },
+                        { title: 'S&P 500, Dollar Index (DXY), Bonds', completed: false },
+                        { title: 'Risk On vs. Risk Off', completed: false },
+                        { title: 'Commitment of Traders (COT) Report', completed: false },
+                        { title: 'How I Use COT Data', completed: false },
+                        { title: 'Seasonal Tendencies', completed: false },
+                        { title: 'Open Interest', completed: false },
+                    ]
+                },
+                // --- Month 11 ---
+                {
+                    title: 'Month 11: Trading Plan Development',
+                    open: false,
+                    videos: [
+                        { title: 'Developing a Trading Plan', completed: false },
+                        { title: 'Risk Management', completed: false },
+                        { title: 'Psychology & Discipline', completed: false },
+                        { title: 'Backtesting vs. Forward Testing', completed: false },
+                        { title: 'Journaling & Review', completed: false },
+                        { title: 'The ICT Mega Trade', completed: false },
+                    ]
+                },
+                // --- Month 12 ---
+                {
+                    title: 'Month 12: Top Down Analysis & Execution',
+                    open: false,
+                    videos: [
+                        { title: 'Long Term Top Down Analysis (Monthly to Weekly)', completed: false },
+                        { title: 'Intermediate Term Top Down Analysis (Weekly to Daily)', completed: false },
+                        { title: 'Short Term Top Down Analysis (Daily to 4HR)', completed: false },
+                        { title: 'Intraday Top Down Analysis (4HR to 5MIN)', completed: false },
+                        { title: 'Executing with Precision', completed: false },
+                        { title: 'Putting It All Together', completed: false },
+                    ]
+                },
+            ];
+
+            // --- DOM ELEMENTS ---
+            const monthsContainer = document.getElementById('months-container');
+            const progressText = document.getElementById('progress-text');
+            const progressBar = document.getElementById('progress-bar');
+            const resetButton = document.getElementById('reset-button');
+            const resetModal = document.getElementById('reset-modal');
+            const modalBackdrop = document.getElementById('modal-backdrop');
+            const modalCancelButton = document.getElementById('modal-cancel-button');
+            const modalResetButton = document.getElementById('modal-reset-button');
+
+            // --- FUNCTIONS ---
+            
+            function saveProgress() {
+                localStorage.setItem('ictTrackerProgress', JSON.stringify(months));
+            }
+
+            function loadProgress() {
+                const savedData = localStorage.getItem('ictTrackerProgress');
+                if (savedData) {
+                    try {
+                        months = JSON.parse(savedData);
+                    } catch (e) {
+                        console.error("Could not parse saved progress, resetting.", e);
+                        localStorage.removeItem('ictTrackerProgress');
+                    }
+                }
+                
+                // Open the first unfinished month
+                let firstUnfinishedMonth = months.findIndex(month => 
+                    month.videos.some(v => !v.completed)
+                );
+                months.forEach((month, index) => {
+                    month.open = (index === firstUnfinishedMonth) || (firstUnfinishedMonth === -1 && index === 0);
+                });
+            }
+
+            function getMonthProgress(monthIndex) {
+                const month = months[monthIndex];
+                if (!month || month.videos.length === 0) return 0;
+                const total = month.videos.length;
+                const completed = month.videos.filter(v => v.completed).length;
+                return ((completed / total) * 100).toFixed(0);
+            }
+
+            function updateProgress() {
+                let total = 0;
+                let completed = 0;
+                months.forEach(month => {
+                    month.videos.forEach(video => {
+                        total++;
+                        if (video.completed) completed++;
+                    });
+                });
+
+                const progressPercent = (total > 0) ? (completed / total) * 100 : 0;
+                progressText.textContent = `${completed} / ${total} (${progressPercent.toFixed(0)}%)`;
+                progressBar.style.width = `${progressPercent}%`;
+            }
+
+            function renderMonths() {
+                monthsContainer.innerHTML = ''; // Clear existing content
+                
+                months.forEach((month, monthIndex) => {
+                    const monthElement = document.createElement('div');
+                    monthElement.className = 'month-container bg-slate-800/60 backdrop-blur-sm border border-slate-700/50 rounded-lg shadow-lg overflow-hidden';
+
+                    // Generate videos HTML
+                    const videosHTML = month.videos.map((video, videoIndex) => `
+                        <li class="p-4 group">
+                            <label class="flex items-center space-x-4 cursor-pointer">
+                                <input 
+                                    type="checkbox"
+                                    class="custom-checkbox h-5 w-5 appearance-none rounded-md bg-slate-700 border-slate-600 checked:bg-blue-600 checked:border-transparent focus:ring-2 focus:ring-offset-2 focus:ring-offset-slate-800 focus:ring-blue-500 transition duration-150 flex-shrink-0"
+                                    id="video-${monthIndex}-${videoIndex}"
+                                    data-month-index="${monthIndex}"
+                                    data-video-index="${videoIndex}"
+                                    ${video.completed ? 'checked' : ''}>
+                                
+                                <span class="flex-1 text-slate-300 group-hover:text-slate-100 transition-colors ${video.completed ? 'line-through text-slate-500 group-hover:text-slate-400' : ''}">
+                                    ${videoIndex + 1}. ${video.title}
+                                </span>
+                            </label>
+                        </li>
+                    `).join('');
+
+                    // Generate month HTML
+                    monthElement.innerHTML = `
+                        <button class="month-header w-full p-4 flex justify-between items-center bg-slate-800 border-b border-slate-700/50 transition-colors duration-200 hover:bg-slate-700/50" data-month-index="${monthIndex}">
+                            <div>
+                                <h2 class="text-xl font-semibold text-slate-100 text-left">${month.title}</h2>
+                                <span class="month-progress text-xs text-slate-400">${getMonthProgress(monthIndex)}% Complete</span>
+                            </div>
+                            <svg class="${month.open ? 'rotate-180' : ''} w-5 h-5 text-slate-400 transition-transform duration-200 flex-shrink-0 ml-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+                            </svg>
+                        </button>
+                        
+                        <div class="collapsible-content ${month.open ? '' : 'hidden'}">
+                            <ul class="divide-y divide-slate-700/50">
+                                ${videosHTML}
+                            </ul>
+                        </div>
+                    `;
+                    monthsContainer.appendChild(monthElement);
+                });
+            }
+
+            function toggleMonth(index, headerButton) {
+                months[index].open = !months[index].open;
+                const content = headerButton.nextElementSibling;
+                const svg = headerButton.querySelector('svg');
+                
+                content.classList.toggle('hidden');
+                svg.classList.toggle('rotate-180');
+                
+                saveProgress();
+            }
+
+            function toggleVideo(monthIndex, videoIndex, checkbox) {
+                months[monthIndex].videos[videoIndex].completed = checkbox.checked;
+                
+                const label = checkbox.closest('label').querySelector('span');
+                label.classList.toggle('line-through', checkbox.checked);
+                label.classList.toggle('text-slate-500', checkbox.checked);
+                label.classList.toggle('group-hover:text-slate-400', checkbox.checked);
+
+                // Update month progress text
+                const monthHeader = checkbox.closest('.month-container').querySelector('.month-header');
+                const monthProgressSpan = monthHeader.querySelector('.month-progress');
+                monthProgressSpan.textContent = `${getMonthProgress(monthIndex)}% Complete`;
+
+                saveProgress();
+                updateProgress();
+            }
+
+            function openResetModal() {
+                resetModal.style.display = 'flex';
+            }
+
+            function closeResetModal() {
+                resetModal.style.display = 'none';
+            }
+
+            function resetAllProgress() {
+                months.forEach(month => {
+                    month.videos.forEach(video => {
+                        video.completed = false;
+                    });
+                });
+                
+                saveProgress();
+                renderMonths(); // Re-render the entire list
+                updateProgress(); // Update the main progress bar
+                closeResetModal();
+            }
+            
+            // --- INITIALIZATION & EVENT LISTENERS ---
+
+            // Load, Render, and Update
+            loadProgress();
+            renderMonths();
+            updateProgress();
+
+            // Event Listeners
+            monthsContainer.addEventListener('click', (e) => {
+                const header = e.target.closest('.month-header');
+                if (header) {
+                    const index = parseInt(header.dataset.monthIndex, 10);
+                    toggleMonth(index, header);
+                }
+            });
+
+            monthsContainer.addEventListener('change', (e) => {
+                const checkbox = e.target;
+                if (checkbox.type === 'checkbox') {
+                    const monthIndex = parseInt(checkbox.dataset.monthIndex, 10);
+                    const videoIndex = parseInt(checkbox.dataset.videoIndex, 10);
+                    toggleVideo(monthIndex, videoIndex, checkbox);
+                }
+            });
+
+            resetButton.addEventListener('click', openResetModal);
+            modalBackdrop.addEventListener('click', closeResetModal);
+            modalCancelButton.addEventListener('click', closeResetModal);
+            modalResetButton.addEventListener('click', resetAllProgress);
+        });
+    </script>
+</body>
+</html>
+
+
+
